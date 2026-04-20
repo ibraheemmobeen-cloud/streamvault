@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html class="light" lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Business Dashboard</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@100;200;300;400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+tailwind.config = {
+  darkMode: "class",
+  theme: {
+    extend: {
+      colors: {
+        "error-container": "#ffdad6","on-primary-fixed-variant": "#3323cc","on-error": "#ffffff","on-tertiary": "#ffffff","tertiary-container": "#bc1d25","primary-container": "#4f46e5","primary": "#3525cd","surface-container": "#e5eeff","on-primary": "#ffffff","inverse-on-surface": "#eaf1ff","outline-variant": "#c7c4d8","on-primary-fixed": "#0f0069","on-tertiary-fixed": "#410004","on-primary-container": "#dad7ff","surface-container-high": "#dce9ff","error": "#ba1a1a","tertiary-fixed-dim": "#ffb3ad","tertiary-fixed": "#ffdad7","secondary-fixed-dim": "#4edea3","surface-dim": "#cbdbf5","on-secondary-fixed": "#002113","surface-container-highest": "#d3e4fe","on-tertiary-fixed-variant": "#930013","on-secondary-container": "#00714d","on-background": "#0b1c30","surface": "#f8f9ff","on-surface": "#0b1c30","on-tertiary-container": "#ffd0cc","surface-container-low": "#eff4ff","on-secondary-fixed-variant": "#005236","surface-container-lowest": "#ffffff","background": "#f8f9ff","on-error-container": "#93000a","secondary-container": "#6cf8bb","outline": "#777587","on-surface-variant": "#464555","tertiary": "#960014","surface-variant": "#d3e4fe","on-secondary": "#ffffff","inverse-surface": "#213145","primary-fixed-dim": "#c3c0ff","surface-bright": "#f8f9ff","inverse-primary": "#c3c0ff","secondary": "#006c49","primary-fixed": "#e2dfff","surface-tint": "#4d44e3","secondary-fixed": "#6ffbbe"
+      },
+      borderRadius: { "DEFAULT": "0.25rem","lg": "0.5rem","xl": "0.75rem","2xl": "1.5rem","full": "9999px" },
+      fontFamily: { "headline": ["Inter"],"body": ["Inter"],"label": ["Inter"] }
+    }
+  }
+}
+</script>
+<style>
+body { font-family: 'Inter', sans-serif; background-color: #f8f9ff; }
+.material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; vertical-align: middle; }
+.fi { font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+.scale-98-on-click:active { transform: scale(0.98); }
+::-webkit-scrollbar { width: 6px; } ::-webkit-scrollbar-track { background: #f8f9ff; } ::-webkit-scrollbar-thumb { background: #c7c4d8; border-radius: 10px; }
+.page { display: none; } .page.active { display: block; }
+.modal-ov { position: fixed; inset: 0; background: rgba(11,28,48,.45); display: flex; align-items: center; justify-content: center; z-index: 9000; backdrop-filter: blur(4px); }
+.modal-box { background: #fff; border-radius: 1.5rem; padding: 2rem; width: 100%; max-width: 520px; max-height: 90vh; overflow-y: auto; box-shadow: 0 25px 60px rgba(53,37,205,.15); }
+.ghost-border:focus-within { outline: 2px solid rgba(53,37,205,.2); }
+.ambient { box-shadow: 0 32px 64px -12px rgba(11,28,48,.08); }
+.toast-bar { position: fixed; bottom: 2rem; right: 2rem; background: #213145; color: #eaf1ff; padding: .85rem 1.25rem; border-radius: .75rem; font-size: .8rem; font-weight: 600; z-index: 9999; transform: translateY(120%); opacity: 0; transition: all .3s; pointer-events: none; }
+.toast-bar.show { transform: translateY(0); opacity: 1; }
+.nav-lnk { display: flex; align-items: center; gap: .75rem; padding: .75rem 1rem; border-radius: .75rem; font-weight: 500; color: #64748b; transition: all .2s; cursor: pointer; }
+.nav-lnk:hover { color: #4F46E5; background: #d3e4fe; }
+.nav-lnk.act { background: #ffffff; color: #4F46E5; font-weight: 600; box-shadow: 0 1px 3px rgba(99,102,241,.12); }
+.ifield { width: 100%; background: #eff4ff; border: none; border-radius: .75rem; padding: .75rem 1rem; font-size: .875rem; color: #0b1c30; outline: none; transition: all .15s; font-family: 'Inter',sans-serif; }
+.ifield:focus { box-shadow: 0 0 0 2px rgba(53,37,205,.2); background: #e5eeff; }
+.btn-p { background: linear-gradient(135deg,#3525cd,#4f46e5); color: #fff; border: none; border-radius: .75rem; padding: .7rem 1.5rem; font-weight: 700; font-size: .875rem; cursor: pointer; transition: all .15s; font-family: 'Inter',sans-serif; display: inline-flex; align-items: center; gap: .4rem; }
+.btn-p:active { transform: scale(.98); }
+.btn-g { background: #eff4ff; color: #0b1c30; border: none; border-radius: .75rem; padding: .7rem 1.5rem; font-weight: 600; font-size: .875rem; cursor: pointer; font-family: 'Inter',sans-serif; }
+.btn-g:hover { background: #e5eeff; }
+.tg-act { font-size: 10px; font-weight: 900; text-transform: uppercase; background: #e2dfff; color: #3525cd; padding: 2px 8px; border-radius: 4px; letter-spacing:.05em; }
+.tg-done { font-size:10px; font-weight:900; text-transform:uppercase; background:#6ffbbe; color:#002113; padding:2px 8px; border-radius:4px; }
+.tg-hold { font-size:10px; font-weight:900; text-transform:uppercase; background:#e5eeff; color:#464555; padding:2px 8px; border-radius:4px; }
+.tg-paid { font-size:10px; font-weight:800; background:#6ffbbe; color:#002113; padding:2px 10px; border-radius:999px; }
+.tg-part { font-size:10px; font-weight:800; background:#ffdad7; color:#960014; padding:2px 10px; border-radius:999px; }
+.tg-pend { font-size:10px; font-weight:800; background:#eff4ff; color:#464555; padding:2px 10px; border-radius:999px; }
+.ppos { background:#6ffbbe; color:#002113; padding:3px 12px; border-radius:999px; font-size:12px; font-weight:900; }
+.pneg { background:#ffdad6; color:#93000a; padding:3px 12px; border-radius:999px; font-size:12px; font-weight:900; }
+.fpill { background:#eff4ff; border:none; border-radius:.75rem; padding:.5rem 1.1rem; font-size:.8rem; font-weight:600; cursor:pointer; color:#64748b; font-family:'Inter',sans-serif; transition:all .15s; }
+.fpill.act { background:#fff; color:#4F46E5; box-shadow:0 1px 3px rgba(99,102,241,.12); }
+.avc { width:32px; height:32px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:12px; color:#fff; flex-shrink:0; }
+#login-screen { position:fixed; inset:0; z-index:8888; }
+</style>
+</head>
+<body class="bg-surface text-on-surface antialiased">
+
+<!-- LOGIN -->
+<div id="login-screen" class="relative min-h-screen flex flex-col items-center justify-center p-6 lg:p-12 overflow-hidden bg-surface">
+  <div class="absolute inset-0 z-0">
+    <div class="absolute inset-0 bg-gradient-to-tr from-surface via-surface-container-low to-surface-container opacity-60"></div>
+    <div class="absolute -top-[20%] -right-[10%] w-[60%] h-[60%] rounded-full bg-primary-container/5 blur-[120px]"></div>
+    <div class="absolute -bottom-[20%] -left-[10%] w-[50%] h-[50%] rounded-full bg-secondary-container/10 blur-[120px]"></div>
+  </div>
+  <div class="relative z-10 w-full max-w-md">
+    <div class="mb-12 flex flex-col items-center text-center">
+      <div class="mb-4 flex items-center justify-center w-16 h-16 bg-surface-container-lowest rounded-2xl shadow-sm">
+        <span class="material-symbols-outlined fi text-primary text-3xl">insights</span>
+      </div>
+      <h1 id="login-title" class="text-3xl font-black text-on-surface tracking-tighter mb-1">Business Dashboard</h1>
+      <p class="text-on-surface-variant font-medium tracking-tight">Partner Financial Intelligence</p>
+    </div>
+    <main class="bg-surface-container-lowest rounded-2xl p-10 ambient">
+      <div class="mb-8"><h2 class="text-2xl font-bold text-on-surface tracking-tight mb-2">Welcome back</h2><p class="text-sm text-on-surface-variant">Enter your credentials to access the dashboard</p></div>
+      <div id="login-err" class="hidden mb-5 p-4 rounded-xl bg-error-container text-on-error-container text-sm font-semibold"></div>
+      <div class="space-y-6">
+        <div class="space-y-2">
+          <label class="block text-xs font-bold uppercase tracking-widest text-on-surface-variant px-1">Email address</label>
+          <div class="relative ghost-border rounded-xl bg-surface-container-low">
+            <span class="absolute left-4 top-1/2 -translate-y-1/2 material-symbols-outlined text-on-surface-variant text-xl">alternate_email</span>
+            <input id="l-em" class="w-full pl-12 pr-4 py-4 bg-transparent border-0 rounded-xl text-on-surface placeholder:text-outline focus:ring-0 focus:outline-none text-sm" placeholder="partner@company.com" type="email" onkeydown="if(event.key==='Enter')doLogin()"/>
+          </div>
+        </div>
+        <div class="space-y-2">
+          <label class="block text-xs font-bold uppercase tracking-widest text-on-surface-variant px-1">Password</label>
+          <div class="relative ghost-border rounded-xl bg-surface-container-low">
+            <span class="absolute left-4 top-1/2 -translate-y-1/2 material-symbols-outlined text-on-surface-variant text-xl">lock</span>
+            <input id="l-pw" class="w-full pl-12 pr-4 py-4 bg-transparent border-0 rounded-xl text-on-surface placeholder:text-outline focus:ring-0 focus:outline-none text-sm" placeholder="••••••••" type="password" onkeydown="if(event.key==='Enter')doLogin()"/>
+          </div>
+        </div>
+        <button onclick="doLogin()" class="w-full py-4 px-6 bg-gradient-to-br from-primary to-primary-container text-white font-bold rounded-xl shadow-lg shadow-primary/20 hover:shadow-primary/30 transition-all scale-98-on-click">Sign In to Dashboard</button>
+      </div>
+      <p id="login-hint" class="mt-6 text-center text-xs text-outline"></p>
+    </main>
+    <footer class="mt-8 text-center"><p class="text-[10px] uppercase tracking-[0.1em] text-outline font-bold">© 2025 Business Dashboard · Partner Portal</p></footer>
+  </div>
+</div>
+
+<div class="toast-bar" id="toast"></div>
+
+<!-- SIDEBAR -->
+<aside id="sidebar" class="hidden h-screen w-72 fixed left-0 top-0 bg-[#eff4ff] flex flex-col p-6 gap-2 z-50 font-['Inter'] antialiased tracking-tight">
+  <div class="mb-6 px-2">
+    <div class="flex items-center gap-3 mb-4">
+      <div class="w-10 h-10 bg-gradient-to-br from-primary to-primary-container rounded-xl flex items-center justify-center">
+        <span class="material-symbols-outlined fi text-white text-xl">insights</span>
+      </div>
+      <div>
+        <h1 id="sb-biz" class="text-xl font-black text-[#4F46E5] tracking-tighter">Business Dashboard</h1>
+        <p class="text-[10px] uppercase tracking-widest font-bold text-slate-400">Financial Intelligence</p>
+      </div>
+    </div>
+    <div class="bg-white/60 rounded-xl px-3 py-2.5">
+      <p class="text-[10px] font-bold uppercase tracking-widest text-slate-400 mb-1">Filter by Project</p>
+      <select id="gp-filter" onchange="filterByProject(this.value)" class="w-full bg-transparent border-none text-sm font-semibold text-[#4F46E5] focus:ring-0 cursor-pointer p-0 appearance-none">
+        <option value="all">All Projects</option>
+      </select>
+    </div>
+  </div>
+  <nav class="flex flex-col gap-1 flex-1">
+    <div onclick="showPage('dashboard')" id="nav-dashboard" class="nav-lnk act"><span class="material-symbols-outlined">dashboard</span><span>Dashboard</span></div>
+    <div onclick="showPage('projects')" id="nav-projects" class="nav-lnk"><span class="material-symbols-outlined">folder</span><span>Projects</span></div>
+    <div onclick="showPage('expenses')" id="nav-expenses" class="nav-lnk"><span class="material-symbols-outlined">receipt_long</span><span>Expenses</span></div>
+    <div onclick="showPage('revenue')" id="nav-revenue" class="nav-lnk"><span class="material-symbols-outlined">payments</span><span>Revenue</span></div>
+    <div onclick="showPage('payments')" id="nav-payments" class="nav-lnk"><span class="material-symbols-outlined">account_balance_wallet</span><span>Payments Received</span></div>
+    <div onclick="showPage('partners')" id="nav-partners" class="nav-lnk"><span class="material-symbols-outlined">group</span><span>Partners</span></div>
+    <div onclick="showPage('settings')" id="nav-settings" class="nav-lnk mt-auto"><span class="material-symbols-outlined">settings</span><span>Settings</span></div>
+  </nav>
+  <div class="mt-4 pt-4 border-t border-indigo-100">
+    <div class="flex items-center gap-3 p-3 bg-surface-container rounded-2xl">
+      <div id="sb-av" class="avc" style="background:#3525cd;"></div>
+      <div class="flex-1 overflow-hidden">
+        <p id="sb-name" class="text-sm font-bold text-on-surface truncate">-</p>
+        <p id="sb-role" class="text-[10px] text-on-surface-variant font-medium">Partner</p>
+      </div>
+      <button onclick="doLogout()" title="Logout" class="p-1 rounded-lg hover:bg-surface-container-high text-on-surface-variant"><span class="material-symbols-outlined text-base">logout</span></button>
+    </div>
+  </div>
+</aside>
+
+<!-- MAIN APP -->
+<div id="app" class="hidden ml-72 min-h-screen">
+  <!-- TOPNAV -->
+  <header class="sticky top-0 w-full z-40 bg-[#f8f9ff]/80 backdrop-blur-xl flex items-center justify-between px-8 py-4 shadow-sm shadow-slate-200/50">
+    <div class="flex items-center gap-6">
+      <div class="relative group">
+        <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline opacity-50">search</span>
+        <input class="bg-surface-container-low border-none rounded-full py-2 pl-10 pr-4 w-80 focus:ring-2 focus:ring-indigo-500/20 text-on-surface text-xs transition-all" placeholder="Search transactions, projects..." type="text" oninput="runSearch(this.value)"/>
+      </div>
+    </div>
+    <div class="flex items-center gap-4">
+      <div id="tn-badge" class="text-xs font-bold text-primary bg-primary-fixed px-3 py-1.5 rounded-full">All Projects</div>
+      <div class="h-6 w-[1px] bg-outline-variant opacity-30 mx-1"></div>
+      <div class="flex items-center gap-3">
+        <div class="text-right">
+          <p id="tn-name" class="text-sm font-bold text-slate-900 leading-none">-</p>
+          <p id="tn-role" class="text-[10px] text-slate-500 font-medium uppercase tracking-tighter">-</p>
+        </div>
+        <div id="tn-av" class="avc" style="background:#3525cd;width:38px;height:38px;font-size:14px;border-radius:.6rem;"></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- DASHBOARD -->
+  <div id="page-dashboard" class="page active px-8 py-8 max-w-[1600px] mx-auto">
+    <div class="flex justify-between items-end mb-8">
+      <div><h2 class="text-3xl font-extrabold tracking-tight text-on-surface">Intelligence Hub</h2><p class="text-on-surface-variant mt-1 text-sm">Real-time performance metrics across all projects.</p></div>
+      <div class="flex gap-3">
+        <button onclick="openM('modal-expense')" class="flex items-center gap-2 px-5 py-2.5 bg-surface-container-highest text-on-surface font-semibold rounded-2xl hover:bg-surface-container-high scale-98-on-click text-sm"><span class="material-symbols-outlined text-base">add</span> Add Expense</button>
+        <button onclick="openM('modal-payment')" class="flex items-center gap-2 px-5 py-2.5 bg-gradient-to-br from-primary to-primary-container text-white font-bold rounded-2xl shadow-lg shadow-primary/20 scale-98-on-click text-sm"><span class="material-symbols-outlined text-base">payments</span> Record Payment</button>
+      </div>
+    </div>
+    <!-- KPI tiles -->
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+      <div class="bg-surface-container-lowest p-6 rounded-2xl flex flex-col justify-between h-40 relative overflow-hidden group">
+        <div class="flex justify-between items-start z-10"><div><span class="text-[10px] font-bold uppercase tracking-widest text-outline block mb-1">Payments Received</span><div id="kpi-rev" class="text-3xl font-black tracking-tighter text-on-surface">$0.00</div></div><div class="bg-secondary-container/20 p-2 rounded-xl text-secondary"><span class="material-symbols-outlined fi">trending_up</span></div></div>
+        <div class="mt-auto z-10 flex items-center gap-2 text-secondary font-bold text-sm"><span class="material-symbols-outlined text-sm">north_east</span><span>Total inflow</span></div>
+        <div class="absolute bottom-0 left-0 right-0 h-14 opacity-10 group-hover:opacity-20 transition-opacity"><svg class="w-full h-full" viewBox="0 0 400 60" preserveAspectRatio="none"><path d="M0,50 Q80,40 160,45 T320,25 T400,10" fill="none" stroke="#006c49" stroke-width="3"/></svg></div>
+      </div>
+      <div class="bg-surface-container-lowest p-6 rounded-2xl flex flex-col justify-between h-40 relative overflow-hidden group">
+        <div class="flex justify-between items-start z-10"><div><span class="text-[10px] font-bold uppercase tracking-widest text-outline block mb-1">Total Expenses</span><div id="kpi-exp" class="text-3xl font-black tracking-tighter text-on-surface">$0.00</div></div><div class="bg-error-container/20 p-2 rounded-xl text-error"><span class="material-symbols-outlined fi">outbound</span></div></div>
+        <div class="mt-auto z-10 flex items-center gap-2 text-error font-bold text-sm"><span class="material-symbols-outlined text-sm">south_east</span><span>Total outflow</span></div>
+        <div class="absolute bottom-0 left-0 right-0 h-14 opacity-10 group-hover:opacity-20 transition-opacity"><svg class="w-full h-full" viewBox="0 0 400 60" preserveAspectRatio="none"><path d="M0,10 Q100,30 200,25 T400,50" fill="none" stroke="#ba1a1a" stroke-width="3"/></svg></div>
+      </div>
+      <div class="bg-surface-container-lowest p-6 rounded-2xl flex flex-col justify-between h-40 relative overflow-hidden group">
+        <div class="flex justify-between items-start z-10"><div><span class="text-[10px] font-bold uppercase tracking-widest text-outline block mb-1">Net Profit</span><div id="kpi-profit" class="text-3xl font-black tracking-tighter text-on-surface">$0.00</div></div><div class="bg-primary-container/20 p-2 rounded-xl text-primary"><span class="material-symbols-outlined fi">savings</span></div></div>
+        <div id="kpi-margin" class="mt-auto z-10 flex items-center gap-2 text-primary font-bold text-sm"><span class="material-symbols-outlined text-sm">check_circle</span><span>Profit margin</span></div>
+        <div class="absolute bottom-0 left-0 right-0 h-14 opacity-10 group-hover:opacity-20 transition-opacity"><svg class="w-full h-full" viewBox="0 0 400 60" preserveAspectRatio="none"><path d="M0,40 Q80,30 160,45 T320,20 T400,5" fill="none" stroke="#3525cd" stroke-width="3"/></svg></div>
+      </div>
+      <div class="bg-surface-container-lowest p-6 rounded-2xl flex flex-col justify-between h-40 relative overflow-hidden group">
+        <div class="flex justify-between items-start z-10"><div><span class="text-[10px] font-bold uppercase tracking-widest text-outline block mb-1">Total Sales</span><div id="kpi-sales" class="text-3xl font-black tracking-tighter text-on-surface">$0.00</div></div><div class="bg-surface-container p-2 rounded-xl text-on-surface-variant"><span class="material-symbols-outlined fi">point_of_sale</span></div></div>
+        <div class="mt-auto z-10 flex items-center gap-2 text-on-surface-variant font-bold text-sm"><span class="material-symbols-outlined text-sm">receipt</span><span>Gross sales</span></div>
+      </div>
+    </div>
+    <!-- Charts row -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+      <div class="lg:col-span-2 bg-surface-container-lowest p-8 rounded-2xl">
+        <div class="flex items-center justify-between mb-8"><h3 class="text-lg font-bold text-on-surface">Expenses per Partner</h3><div class="flex gap-2 items-center"><span class="w-3 h-3 rounded-full bg-primary inline-block"></span><span class="text-xs font-medium text-slate-500">Partner Usage</span></div></div>
+        <div id="dash-partner-bars" class="flex items-end gap-6 h-48"><p class="text-sm text-on-surface-variant self-center mx-auto">No expense data yet.</p></div>
+      </div>
+      <div class="bg-surface-container-lowest p-8 rounded-2xl">
+        <h3 class="text-lg font-bold text-on-surface mb-6">Profit by Project</h3>
+        <div id="dash-proj-profit"><p class="text-sm text-on-surface-variant text-center py-4">No projects yet.</p></div>
+      </div>
+    </div>
+    <!-- Recent transactions table -->
+    <div class="bg-surface-container-lowest rounded-2xl overflow-hidden">
+      <div class="px-8 py-6 flex justify-between items-center"><div><h3 class="text-lg font-bold tracking-tight text-on-surface">Recent Transactions</h3><p class="text-sm text-outline">Real-time ledger of incoming and outgoing capital.</p></div><button onclick="showPage('expenses')" class="text-primary font-bold text-sm hover:underline scale-98-on-click">View All</button></div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left">
+          <thead class="bg-surface-container-low/30"><tr>
+            <th class="px-8 py-4 text-[10px] font-black uppercase tracking-widest text-slate-400">Description</th>
+            <th class="px-8 py-4 text-[10px] font-black uppercase tracking-widest text-slate-400">Project</th>
+            <th class="px-8 py-4 text-[10px] font-black uppercase tracking-widest text-slate-400">Type</th>
+            <th class="px-8 py-4 text-[10px] font-black uppercase tracking-widest text-slate-400">Who</th>
+            <th class="px-8 py-4 text-[10px] font-black uppercase tracking-widest text-slate-400">Date</th>
+            <th class="px-8 py-4 text-[10px] font-black uppercase tracking-widest text-slate-400 text-right">Amount</th>
+          </tr></thead>
+          <tbody class="divide-y divide-slate-50/80" id="dash-tbody"><tr><td colspan="6" class="px-8 py-10 text-center text-on-surface-variant text-sm">No transactions yet.</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- PROJECTS -->
+  <div id="page-projects" class="page px-8 py-8 max-w-[1600px] mx-auto">
+    <div class="flex flex-col md:flex-row md:items-end justify-between mb-10 gap-6">
+      <div><h2 class="text-3xl font-black text-on-surface tracking-tight">Project Portfolio</h2><p id="proj-sub" class="text-on-surface-variant font-medium text-sm mt-1">Manage your active projects.</p></div>
+      <button onclick="openM('modal-project')" class="flex items-center gap-2 bg-gradient-to-br from-primary to-primary-container text-white px-6 py-3.5 rounded-xl font-bold shadow-lg shadow-indigo-200/50 scale-98-on-click transition-all"><span class="material-symbols-outlined fi text-xl">add_circle</span><span>Create Project</span></button>
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
+      <div class="bg-surface-container-lowest p-6 rounded-xl flex flex-col justify-between group hover:bg-surface-container-low cursor-default transition-all"><div class="flex justify-between items-start"><span class="text-xs font-black uppercase tracking-widest text-on-surface-variant">Total Received</span><span class="material-symbols-outlined text-secondary">trending_up</span></div><div class="mt-4"><span id="pk-rev" class="text-4xl font-black tracking-tighter text-on-surface">$0.00</span><p class="text-xs text-secondary font-bold mt-1">Across all projects</p></div></div>
+      <div class="bg-surface-container-lowest p-6 rounded-xl flex flex-col justify-between group hover:bg-surface-container-low cursor-default transition-all"><div class="flex justify-between items-start"><span class="text-xs font-black uppercase tracking-widest text-on-surface-variant">Total Expenses</span><span class="material-symbols-outlined text-error">trending_down</span></div><div class="mt-4"><span id="pk-exp" class="text-4xl font-black tracking-tighter text-on-surface">$0.00</span><p class="text-xs text-error font-bold mt-1">Total outflow</p></div></div>
+      <div class="bg-surface-container-lowest p-6 rounded-xl flex flex-col justify-between group hover:bg-surface-container-low cursor-default transition-all"><div class="flex justify-between items-start"><span class="text-xs font-black uppercase tracking-widest text-on-surface-variant">Net Profit</span><span class="material-symbols-outlined text-primary">data_exploration</span></div><div class="mt-4"><span id="pk-profit" class="text-4xl font-black tracking-tighter text-on-surface">$0.00</span><p class="text-xs text-on-surface-variant font-bold mt-1">Combined profit</p></div></div>
+    </div>
+    <section class="bg-surface-container-lowest rounded-xl overflow-hidden">
+      <div class="px-8 py-6 flex items-center justify-between border-b border-surface-container-low"><h3 class="text-lg font-bold text-on-surface">All Projects</h3></div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left">
+          <thead class="bg-surface-container-low"><tr>
+            <th class="px-8 py-4 text-xs font-black uppercase tracking-[0.1em] text-on-surface-variant">Project Name</th>
+            <th class="px-8 py-4 text-xs font-black uppercase tracking-[0.1em] text-on-surface-variant">Start Date</th>
+            <th class="px-8 py-4 text-xs font-black uppercase tracking-[0.1em] text-on-surface-variant text-right">Received</th>
+            <th class="px-8 py-4 text-xs font-black uppercase tracking-[0.1em] text-on-surface-variant text-right">Expenses</th>
+            <th class="px-8 py-4 text-xs font-black uppercase tracking-[0.1em] text-on-surface-variant text-right">Profit / Loss</th>
+            <th class="px-8 py-4 text-xs font-black uppercase tracking-[0.1em] text-on-surface-variant text-center">Status</th>
+            <th class="px-8 py-4 text-xs font-black uppercase tracking-[0.1em] text-on-surface-variant text-center">Actions</th>
+          </tr></thead>
+          <tbody class="divide-y divide-surface-container-low" id="proj-tbody"><tr><td colspan="7" class="px-8 py-12 text-center text-on-surface-variant text-sm">No projects yet. Click "Create Project" to get started.</td></tr></tbody>
+        </table>
+      </div>
+      <div class="px-8 py-6 border-t border-surface-container-low text-sm text-on-surface-variant"><p id="proj-footer">No projects</p></div>
+    </section>
+  </div>
+
+  <!-- EXPENSES -->
+  <div id="page-expenses" class="page px-10 pb-12 max-w-[1600px] mx-auto">
+    <section class="flex items-end justify-between mb-10 pt-8">
+      <div><h2 class="text-4xl font-extrabold tracking-tight text-on-surface mb-2">Expenses</h2><p class="text-on-surface-variant font-medium">Track, filter, and analyze spending across all partners.</p></div>
+      <button onclick="openM('modal-expense')" class="flex items-center gap-2 bg-gradient-to-br from-primary to-primary-container text-on-primary px-8 py-4 rounded-2xl font-bold shadow-lg shadow-indigo-200/50 scale-98-on-click"><span class="material-symbols-outlined">add</span> Add Expense</button>
+    </section>
+    <section class="grid grid-cols-12 gap-6 mb-10">
+      <div class="col-span-12 md:col-span-4 bg-surface-container-lowest p-8 rounded-2xl flex flex-col justify-between shadow-sm shadow-slate-100">
+        <div><span class="text-xs font-bold text-primary uppercase tracking-widest mb-4 block">Total Outflow</span><div id="exp-kpi" class="text-5xl font-black tracking-tighter mb-2">$0.00</div><div class="flex items-center gap-2 text-error font-bold text-sm"><span class="material-symbols-outlined text-sm">outbound</span><span>Total expenses</span></div></div>
+        <div class="mt-8 h-12 w-full relative overflow-hidden rounded-lg"><div class="absolute inset-0 bg-gradient-to-r from-primary/10 to-transparent"></div><svg class="absolute bottom-0 left-0 w-full h-full" viewBox="0 0 100 20" preserveAspectRatio="none"><path d="M0,20 L10,15 L20,18 L30,12 L40,14 L50,8 L60,10 L70,5 L80,7 L90,2 L100,20" fill="none" stroke="#3525cd" stroke-width="2"/></svg></div>
+      </div>
+      <div class="col-span-12 md:col-span-8 bg-surface-container-lowest p-8 rounded-2xl shadow-sm shadow-slate-100">
+        <div class="flex items-center justify-between mb-8"><h3 class="text-lg font-bold">Expenses per Partner</h3><div class="flex gap-2 items-center"><span class="w-3 h-3 rounded-full bg-primary inline-block"></span><span class="text-xs font-medium text-slate-500">Partner Usage</span></div></div>
+        <div id="exp-partner-bars" class="flex items-end gap-6 h-48"><p class="text-sm text-on-surface-variant self-center mx-auto">No expenses yet.</p></div>
+      </div>
+    </section>
+    <section class="flex items-center gap-4 mb-6 flex-wrap">
+      <div class="flex bg-surface-container-low p-1.5 rounded-xl gap-1">
+        <button class="fpill act" onclick="setExpF('all',this)">All Expenses</button>
+        <button class="fpill" onclick="setExpF('mine',this)">My Expenses</button>
+      </div>
+      <div class="ml-auto flex items-center gap-3">
+        <div class="relative"><select id="ef-partner" onchange="renderExpenses()" class="appearance-none bg-surface-container-low border-none text-sm font-semibold py-2.5 pl-4 pr-10 rounded-xl focus:ring-2 focus:ring-primary/20"><option value="all">All Partners</option></select><span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none text-lg">expand_more</span></div>
+        <div class="relative"><select id="ef-project" onchange="renderExpenses()" class="appearance-none bg-surface-container-low border-none text-sm font-semibold py-2.5 pl-4 pr-10 rounded-xl focus:ring-2 focus:ring-primary/20"><option value="all">All Projects</option></select><span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none text-lg">expand_more</span></div>
+        <div class="relative"><select id="ef-cat" onchange="renderExpenses()" class="appearance-none bg-surface-container-low border-none text-sm font-semibold py-2.5 pl-4 pr-10 rounded-xl focus:ring-2 focus:ring-primary/20"><option value="all">All Categories</option><option>Operations</option><option>Marketing</option><option>Software</option><option>Travel</option><option>Equipment</option><option>Salaries</option><option>Utilities</option><option>Other</option></select><span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none text-lg">expand_more</span></div>
+      </div>
+    </section>
+    <section class="bg-surface-container-lowest rounded-2xl overflow-hidden shadow-sm shadow-slate-100">
+      <table class="w-full text-left">
+        <thead class="bg-surface-container-low/30"><tr>
+          <th class="px-8 py-5 text-[10px] font-black uppercase tracking-widest text-slate-400">Description</th>
+          <th class="px-8 py-5 text-[10px] font-black uppercase tracking-widest text-slate-400">Project</th>
+          <th class="px-8 py-5 text-[10px] font-black uppercase tracking-widest text-slate-400">Category</th>
+          <th class="px-8 py-5 text-[10px] font-black uppercase tracking-widest text-slate-400">Paid By</th>
+          <th class="px-8 py-5 text-[10px] font-black uppercase tracking-widest text-slate-400">Date</th>
+          <th class="px-8 py-5 text-[10px] font-black uppercase tracking-widest text-slate-400 text-right">Amount</th>
+          <th class="px-8 py-5 w-10"></th>
+        </tr></thead>
+        <tbody class="divide-y divide-slate-50/50" id="exp-tbody"><tr><td colspan="7" class="px-8 py-12 text-center text-on-surface-variant text-sm">No expenses yet.</td></tr></tbody>
+      </table>
+      <div class="px-8 py-6 bg-surface-container-low/20 flex items-center justify-between"><p id="exp-count" class="text-sm font-medium text-slate-500">0 entries</p></div>
+    </section>
+  </div>
+
+  <!-- REVENUE -->
+  <div id="page-revenue" class="page px-8 py-8 max-w-[1600px] mx-auto">
+    <div class="flex items-end justify-between mb-8">
+      <div><h2 class="text-4xl font-extrabold tracking-tight text-on-surface mb-2">Revenue</h2><p class="text-on-surface-variant font-medium">Track sales and incoming revenue across projects.</p></div>
+      <button onclick="openM('modal-revenue')" class="flex items-center gap-2 bg-gradient-to-br from-primary to-primary-container text-on-primary px-8 py-4 rounded-2xl font-bold shadow-lg shadow-indigo-200/50 scale-98-on-click"><span class="material-symbols-outlined">add</span> Add Revenue</button>
+    </div>
+    <div class="grid grid-cols-1 lg:grid-cols-4 gap-6 mb-8">
+      <div class="lg:col-span-2 bg-surface-container-lowest p-8 rounded-2xl flex flex-col justify-between min-h-[180px]">
+        <div><p class="text-xs font-bold text-on-surface-variant uppercase tracking-[0.2em] mb-2">Total Sales Revenue</p><h2 id="rv-sales" class="text-5xl font-black text-on-surface tracking-tighter">$0.00</h2></div>
+        <div class="flex items-center gap-2 text-secondary font-bold text-sm mt-4"><span class="material-symbols-outlined text-lg">trending_up</span><span>Gross sales volume</span></div>
+      </div>
+      <div class="bg-surface-container-lowest p-6 rounded-2xl flex flex-col justify-between">
+        <div class="flex items-center gap-2 mb-4"><div class="w-8 h-8 rounded-lg bg-primary-fixed flex items-center justify-center"><span class="material-symbols-outlined fi text-primary text-lg">payments</span></div><p class="text-xs font-bold text-on-surface-variant uppercase tracking-wider">Received</p></div>
+        <div id="rv-recv" class="text-3xl font-black text-secondary tracking-tighter">$0.00</div>
+        <p class="text-xs text-on-surface-variant mt-2">Payments collected</p>
+      </div>
+      <div class="bg-surface-container-lowest p-6 rounded-2xl flex flex-col justify-between">
+        <div class="flex items-center gap-2 mb-4"><div class="w-8 h-8 rounded-lg bg-error-container/30 flex items-center justify-center"><span class="material-symbols-outlined fi text-error text-lg">pending</span></div><p class="text-xs font-bold text-on-surface-variant uppercase tracking-wider">Outstanding</p></div>
+        <div id="rv-out" class="text-3xl font-black text-error tracking-tighter">$0.00</div>
+        <p class="text-xs text-on-surface-variant mt-2">Awaiting payment</p>
+      </div>
+    </div>
+    <div class="flex items-center gap-4 mb-6">
+      <div class="relative"><select id="rf-proj" onchange="renderRevenue()" class="appearance-none bg-surface-container-low border-none text-sm font-semibold py-2.5 pl-4 pr-10 rounded-xl focus:ring-2 focus:ring-primary/20"><option value="all">All Projects</option></select><span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none text-lg">expand_more</span></div>
+      <div class="relative"><select id="rf-status" onchange="renderRevenue()" class="appearance-none bg-surface-container-low border-none text-sm font-semibold py-2.5 pl-4 pr-10 rounded-xl focus:ring-2 focus:ring-primary/20"><option value="all">All Statuses</option><option value="paid">Paid</option><option value="partial">Partial</option><option value="pending">Pending</option></select><span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none text-lg">expand_more</span></div>
+    </div>
+    <section class="bg-surface-container-lowest rounded-2xl overflow-hidden shadow-sm">
+      <table class="w-full text-left">
+        <thead class="bg-surface-container-low/30"><tr>
+          <th class="px-8 py-5 text-[10px] font-black uppercase tracking-widest text-slate-400">Description</th>
+          <th class="px-8 py-5 text-[10px] font-black uppercase tracking-widest text-slate-400">Project</th>
+          <th class="px-8 py-5 text-[10px] font-black uppercase tracking-widest text-slate-400">Client</th>
+          <th class="px-8 py-5 text-[10px] font-black uppercase tracking-widest text-slate-400">Date</th>
+          <th class="px-8 py-5 text-[10px] font-black uppercase tracking-widest text-slate-400 text-right">Sale Amount</th>
+          <th class="px-8 py-5 text-[10px] font-black uppercase tracking-widest text-slate-400 text-right">Received</th>
+          <th class="px-8 py-5 text-[10px] font-black uppercase tracking-widest text-slate-400">Status</th>
+          <th class="px-8 py-5 w-10"></th>
+        </tr></thead>
+        <tbody class="divide-y divide-slate-50/50" id="rev-tbody"><tr><td colspan="8" class="px-8 py-12 text-center text-on-surface-variant text-sm">No revenue entries yet.</td></tr></tbody>
+      </table>
+    </section>
+  </div>
+
+  <!-- PAYMENTS -->
+  <div id="page-payments" class="page px-8 py-8 max-w-[1600px] mx-auto">
+    <div class="flex items-end justify-between mb-8">
+      <div><h2 class="text-4xl font-extrabold tracking-tight text-on-surface mb-2">Payments Received</h2><p class="text-on-surface-variant font-medium">Log all payments received from clients.</p></div>
+      <button onclick="openM('modal-payment')" class="flex items-center gap-2 bg-gradient-to-br from-primary to-primary-container text-on-primary px-8 py-4 rounded-2xl font-bold shadow-lg shadow-indigo-200/50 scale-98-on-click"><span class="material-symbols-outlined">add</span> Record Payment</button>
+    </div>
+    <div class="grid grid-cols-3 gap-6 mb-8">
+      <div class="bg-surface-container-lowest p-6 rounded-2xl"><p class="text-xs font-bold text-on-surface-variant uppercase tracking-widest mb-3">Total Received</p><div id="pay-kpi" class="text-4xl font-black tracking-tighter text-secondary">$0.00</div></div>
+      <div class="bg-surface-container-lowest p-6 rounded-2xl"><p class="text-xs font-bold text-on-surface-variant uppercase tracking-widest mb-3">Transactions</p><div id="pay-cnt" class="text-4xl font-black tracking-tighter">0</div></div>
+      <div class="bg-surface-container-lowest p-6 rounded-2xl"><p class="text-xs font-bold text-on-surface-variant uppercase tracking-widest mb-2">Filter Project</p><div class="relative"><select id="pf-proj" onchange="renderPayments()" class="w-full appearance-none bg-surface-container-low border-none text-sm font-semibold py-2 pl-3 pr-8 rounded-lg focus:ring-2 focus:ring-primary/20"><option value="all">All Projects</option></select><span class="material-symbols-outlined absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none text-base">expand_more</span></div></div>
+    </div>
+    <section class="bg-surface-container-lowest rounded-2xl overflow-hidden shadow-sm">
+      <table class="w-full text-left">
+        <thead class="bg-surface-container-low/30"><tr>
+          <th class="px-8 py-5 text-[10px] font-black uppercase tracking-widest text-slate-400">Description</th>
+          <th class="px-8 py-5 text-[10px] font-black uppercase tracking-widest text-slate-400">Project</th>
+          <th class="px-8 py-5 text-[10px] font-black uppercase tracking-widest text-slate-400">From</th>
+          <th class="px-8 py-5 text-[10px] font-black uppercase tracking-widest text-slate-400">Method</th>
+          <th class="px-8 py-5 text-[10px] font-black uppercase tracking-widest text-slate-400">Date</th>
+          <th class="px-8 py-5 text-[10px] font-black uppercase tracking-widest text-slate-400 text-right">Amount</th>
+          <th class="px-8 py-5 w-10"></th>
+        </tr></thead>
+        <tbody class="divide-y divide-slate-50/50" id="pay-tbody"><tr><td colspan="7" class="px-8 py-12 text-center text-on-surface-variant text-sm">No payments recorded yet.</td></tr></tbody>
+      </table>
+    </section>
+  </div>
+
+  <!-- PARTNERS -->
+  <div id="page-partners" class="page px-8 py-8 max-w-[1600px] mx-auto">
+    <div class="flex items-end justify-between mb-8">
+      <div><h2 class="text-4xl font-extrabold tracking-tight text-on-surface mb-2">Partners</h2><p class="text-on-surface-variant font-medium">View partner profiles, access levels, and spending breakdown.</p></div>
+      <button onclick="openM('modal-partner')" class="flex items-center gap-2 bg-gradient-to-br from-primary to-primary-container text-on-primary px-8 py-4 rounded-2xl font-bold shadow-lg shadow-indigo-200/50 scale-98-on-click"><span class="material-symbols-outlined">add</span> Add Partner</button>
+    </div>
+    <div id="partners-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"><p class="text-on-surface-variant text-sm col-span-3 py-12 text-center">No partners yet. Add them in Settings → Partners & Access.</p></div>
+  </div>
+
+  <!-- SETTINGS -->
+  <div id="page-settings" class="page p-10 max-w-6xl mx-auto">
+    <header class="mb-12"><h2 class="text-4xl font-black tracking-tight text-on-surface mb-2">Settings</h2><p class="text-on-surface-variant font-medium">Manage your financial intelligence platform configuration.</p></header>
+    <div class="grid grid-cols-12 gap-8">
+      <div class="col-span-12 lg:col-span-3">
+        <nav class="space-y-1">
+          <a onclick="showSTab('business')" id="stab-business" class="flex items-center gap-3 px-4 py-3 text-primary font-bold bg-primary/5 rounded-xl cursor-pointer"><span class="material-symbols-outlined fi">business</span>Business Info</a>
+          <a onclick="showSTab('partners')" id="stab-partners" class="flex items-center gap-3 px-4 py-3 text-on-surface-variant font-medium hover:bg-surface-container-low rounded-xl cursor-pointer"><span class="material-symbols-outlined">group</span>Partners & Access</a>
+          <a onclick="showSTab('projects')" id="stab-projects" class="flex items-center gap-3 px-4 py-3 text-on-surface-variant font-medium hover:bg-surface-container-low rounded-xl cursor-pointer"><span class="material-symbols-outlined">folder</span>Manage Projects</a>
+          <a onclick="showSTab('products')" id="stab-products" class="flex items-center gap-3 px-4 py-3 text-on-surface-variant font-medium hover:bg-surface-container-low rounded-xl cursor-pointer"><span class="material-symbols-outlined">inventory_2</span>Products</a>
+          <a onclick="showSTab('integrations')" id="stab-integrations" class="flex items-center gap-3 px-4 py-3 text-on-surface-variant font-medium hover:bg-surface-container-low rounded-xl cursor-pointer"><span class="material-symbols-outlined">hub</span>Integrations</a>
+        </nav>
+      </div>
+      <div class="col-span-12 lg:col-span-9 space-y-8">
+        <section id="sc-business" class="bg-surface-container-lowest rounded-xl p-8 shadow-sm shadow-slate-200/50">
+          <div class="flex items-center justify-between mb-8"><div><h3 class="text-xl font-bold text-on-surface mb-1">Business Information</h3><p class="text-sm text-on-surface-variant">Set your business name, currency, and fiscal details.</p></div><button onclick="saveSettings()" class="btn-p shadow-lg shadow-primary/20">Save Changes</button></div>
+          <div class="grid grid-cols-2 gap-6">
+            <div class="space-y-2"><label class="text-xs font-bold uppercase tracking-wider text-slate-500">Business Name</label><input id="s-biz" class="ifield" placeholder="My Company Ltd."/></div>
+            <div class="space-y-2"><label class="text-xs font-bold uppercase tracking-wider text-slate-500">Industry</label><input id="s-ind" class="ifield" placeholder="e.g. Technology"/></div>
+            <div class="space-y-2"><label class="text-xs font-bold uppercase tracking-wider text-slate-500">Currency Symbol</label><input id="s-cur" class="ifield" placeholder="$" style="max-width:100px;"/></div>
+            <div class="space-y-2"><label class="text-xs font-bold uppercase tracking-wider text-slate-500">Fiscal Year Start</label><select id="s-fis" class="ifield"><option>January</option><option>April</option><option>July</option><option>October</option></select></div>
+          </div>
+        </section>
+        <section id="sc-partners" class="hidden bg-surface-container-lowest rounded-xl p-8 shadow-sm shadow-slate-200/50">
+          <div class="flex items-center justify-between mb-8"><div><h3 class="text-xl font-bold text-on-surface mb-1">Partners & Access</h3><p class="text-sm text-on-surface-variant">Each partner logs in with their own email and password. Changes take effect immediately.</p></div><button onclick="openM('modal-partner')" class="btn-p shadow-lg shadow-primary/20"><span class="material-symbols-outlined text-base">add</span> Add Partner</button></div>
+          <div id="s-partners-list" class="space-y-3"><p class="text-sm text-on-surface-variant">No partners yet.</p></div>
+        </section>
+        <section id="sc-projects" class="hidden bg-surface-container-lowest rounded-xl p-8 shadow-sm shadow-slate-200/50">
+          <div class="flex items-center justify-between mb-8"><div><h3 class="text-xl font-bold text-on-surface mb-1">Manage Projects</h3><p class="text-sm text-on-surface-variant">Add, view, and delete projects.</p></div><button onclick="openM('modal-project')" class="btn-p shadow-lg shadow-primary/20"><span class="material-symbols-outlined text-base">add</span> New Project</button></div>
+          <div id="s-projects-list" class="space-y-3"><p class="text-sm text-on-surface-variant">No projects yet.</p></div>
+        </section>
+        <section id="sc-products" class="hidden bg-surface-container-lowest rounded-xl p-8 shadow-sm shadow-slate-200/50">
+          <div class="flex items-center justify-between mb-8">
+            <div>
+              <h3 class="text-xl font-bold text-on-surface mb-1">Products</h3>
+              <p class="text-sm text-on-surface-variant">Add products so every sale can be linked to a product.</p>
+            </div>
+            <button onclick="openM('modal-product')" class="btn-p shadow-lg shadow-primary/20"><span class="material-symbols-outlined text-base">add</span> Add Product</button>
+          </div>
+          <div id="s-products-list" class="space-y-3"><p class="text-sm text-on-surface-variant">No products yet.</p></div>
+        </section>
+        <section id="sc-integrations" class="hidden bg-surface-container-lowest rounded-xl p-8 shadow-sm shadow-slate-200/50">
+          <div class="flex items-center justify-between mb-8">
+            <div>
+              <h3 class="text-xl font-bold text-on-surface mb-1">Integrations</h3>
+              <p class="text-sm text-on-surface-variant">Connect real-time sales and payments (setup-ready; keys can be added later).</p>
+            </div>
+          </div>
+          <div class="space-y-6">
+            <div class="p-6 border border-outline-variant/20 rounded-2xl bg-surface">
+              <div class="flex items-center justify-between mb-4">
+                <div class="flex items-center gap-3">
+                  <div class="w-8 h-8 rounded bg-primary/10 flex items-center justify-center"><span class="material-symbols-outlined text-primary">credit_card</span></div>
+                  <h4 class="font-bold text-on-surface">Stripe</h4>
+                </div>
+                <span class="text-[10px] font-black uppercase tracking-wider bg-surface-container-highest text-on-surface-variant px-2 py-1 rounded-full">Not Connected</span>
+              </div>
+              <p class="text-xs text-on-surface-variant mb-4">Later: connect Stripe API + webhooks to ingest charges/payments in real time.</p>
+              <button class="btn-g" onclick="alert('Stripe integration setup will be enabled after adding keys.');">Open Setup</button>
+            </div>
+            <div class="p-6 border border-outline-variant/20 rounded-2xl bg-surface">
+              <div class="flex items-center justify-between mb-4">
+                <div class="flex items-center gap-3">
+                  <div class="w-8 h-8 rounded bg-secondary/10 flex items-center justify-center"><span class="material-symbols-outlined text-secondary">currency_bitcoin</span></div>
+                  <h4 class="font-bold text-on-surface">Crypto Wallets (ERC20 / TRC20)</h4>
+                </div>
+                <span class="text-[10px] font-black uppercase tracking-wider bg-surface-container-highest text-on-surface-variant px-2 py-1 rounded-full">Not Connected</span>
+              </div>
+              <p class="text-xs text-on-surface-variant mb-4">Later: add wallet addresses + scan transactions via provider APIs (Etherscan/Tronscan) or node RPC.</p>
+              <button class="btn-g" onclick="alert('Crypto integration setup will be enabled after adding wallet/API settings.');">Open Setup</button>
+            </div>
+            <div class="p-6 border border-outline-variant/20 rounded-2xl bg-surface">
+              <div class="flex items-center justify-between mb-4">
+                <div class="flex items-center gap-3">
+                  <div class="w-8 h-8 rounded bg-on-surface/5 flex items-center justify-center"><span class="material-symbols-outlined text-on-surface">language</span></div>
+                  <h4 class="font-bold text-on-surface">Website Sales API</h4>
+                </div>
+                <span class="text-[10px] font-black uppercase tracking-wider bg-surface-container-highest text-on-surface-variant px-2 py-1 rounded-full">Not Connected</span>
+              </div>
+              <p class="text-xs text-on-surface-variant mb-4">Later: provide an endpoint + API key so your website can push orders into this dashboard.</p>
+              <button class="btn-g" onclick="alert('Website API setup will be enabled after adding API keys.');">Open Setup</button>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /app -->
+
+<!-- FAB -->
+<button id="fab" class="hidden fixed bottom-8 right-8 w-14 h-14 bg-primary text-on-primary rounded-full shadow-2xl flex items-center justify-center hover:scale-110 active:scale-95 transition-all z-50 group" onclick="handleFab()">
+  <span class="material-symbols-outlined">add</span>
+  <div class="absolute right-16 bg-on-surface text-surface px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none shadow-xl" id="fab-tip">Add Entry</div>
+</button>
+
+<!-- MODALS -->
+<div class="modal-ov hidden" id="modal-expense"><div class="modal-box">
+  <h3 class="text-xl font-black text-on-surface tracking-tight mb-6">Add Expense</h3>
+  <div class="space-y-4">
+    <div><label class="text-xs font-bold uppercase tracking-wider text-slate-500 block mb-2">Description</label><input id="e-desc" class="ifield" placeholder="e.g. AWS server costs"/></div>
+    <div class="grid grid-cols-2 gap-4"><div><label class="text-xs font-bold uppercase tracking-wider text-slate-500 block mb-2">Amount</label><input id="e-amt" class="ifield" type="number" step="0.01" min="0" placeholder="0.00"/></div><div><label class="text-xs font-bold uppercase tracking-wider text-slate-500 block mb-2">Date</label><input id="e-date" class="ifield" type="date"/></div></div>
+    <div class="grid grid-cols-2 gap-4"><div><label class="text-xs font-bold uppercase tracking-wider text-slate-500 block mb-2">Project</label><select id="e-proj" class="ifield"><option value="">No project</option></select></div><div><label class="text-xs font-bold uppercase tracking-wider text-slate-500 block mb-2">Category</label><select id="e-cat" class="ifield"><option>Operations</option><option>Marketing</option><option>Software</option><option>Travel</option><option>Equipment</option><option>Salaries</option><option>Utilities</option><option>Other</option></select></div></div>
+    <div><label class="text-xs font-bold uppercase tracking-wider text-slate-500 block mb-2">Product (optional)</label><select id="e-product" class="ifield"><option value="">No product</option></select></div>
+    <div><label class="text-xs font-bold uppercase tracking-wider text-slate-500 block mb-2">Paid By (Partner)</label><select id="e-paid" class="ifield"><option value="">Select partner...</option></select></div>
+    <div><label class="text-xs font-bold uppercase tracking-wider text-slate-500 block mb-2">Notes (optional)</label><textarea id="e-notes" class="ifield" rows="2" placeholder="Any additional details..."></textarea></div>
+  </div>
+  <div class="flex gap-3 mt-8 justify-end"><button onclick="closeM('modal-expense')" class="btn-g">Cancel</button><button onclick="saveExpense()" class="btn-p shadow-lg shadow-primary/20">Save Expense</button></div>
+</div></div>
+
+<div class="modal-ov hidden" id="modal-revenue"><div class="modal-box">
+  <h3 class="text-xl font-black text-on-surface tracking-tight mb-6">Add Revenue / Sale</h3>
+  <div class="space-y-4">
+    <div><label class="text-xs font-bold uppercase tracking-wider text-slate-500 block mb-2">Description</label><input id="r-desc" class="ifield" placeholder="e.g. Website project invoice"/></div>
+    <div><label class="text-xs font-bold uppercase tracking-wider text-slate-500 block mb-2">Product Sold</label><select id="r-product" class="ifield"><option value="">Select product...</option></select></div>
+    <div class="grid grid-cols-3 gap-4">
+      <div><label class="text-xs font-bold uppercase tracking-wider text-slate-500 block mb-2">Qty</label><input id="r-qty" class="ifield" type="number" step="1" min="1" value="1"/></div>
+      <div><label class="text-xs font-bold uppercase tracking-wider text-slate-500 block mb-2">Unit Price</label><input id="r-unit" class="ifield" type="number" step="0.01" min="0" placeholder="0.00"/></div>
+      <div><label class="text-xs font-bold uppercase tracking-wider text-slate-500 block mb-2">Sale Amount</label><input id="r-amt" class="ifield" type="number" step="0.01" min="0" placeholder="0.00"/></div>
+    </div>
+    <div class="grid grid-cols-2 gap-4"><div><label class="text-xs font-bold uppercase tracking-wider text-slate-500 block mb-2">Amount Received</label><input id="r-recv" class="ifield" type="number" step="0.01" min="0" placeholder="0.00"/></div><div><label class="text-xs font-bold uppercase tracking-wider text-slate-500 block mb-2">Status</label><select id="r-status" class="ifield"><option value="paid">Fully Paid</option><option value="partial">Partial Payment</option><option value="pending">Pending</option></select></div></div>
+    <div class="grid grid-cols-2 gap-4"><div><label class="text-xs font-bold uppercase tracking-wider text-slate-500 block mb-2">Date</label><input id="r-date" class="ifield" type="date"/></div><div><label class="text-xs font-bold uppercase tracking-wider text-slate-500 block mb-2">Project</label><select id="r-proj" class="ifield"><option value="">No project</option></select></div></div>
+    <div><label class="text-xs font-bold uppercase tracking-wider text-slate-500 block mb-2">Client / Source</label><input id="r-client" class="ifield" placeholder="e.g. Acme Corp"/></div>
+  </div>
+  <div class="flex gap-3 mt-8 justify-end"><button onclick="closeM('modal-revenue')" class="btn-g">Cancel</button><button onclick="saveRevenue()" class="btn-p shadow-lg shadow-primary/20">Save Revenue</button></div>
+</div></div>
+
+<div class="modal-ov hidden" id="modal-payment"><div class="modal-box">
+  <h3 class="text-xl font-black text-on-surface tracking-tight mb-6">Record Payment Received</h3>
+  <div class="space-y-4">
+    <div><label class="text-xs font-bold uppercase tracking-wider text-slate-500 block mb-2">Description</label><input id="p-desc" class="ifield" placeholder="e.g. Client deposit received"/></div>
+    <div class="grid grid-cols-2 gap-4"><div><label class="text-xs font-bold uppercase tracking-wider text-slate-500 block mb-2">Amount</label><input id="p-amt" class="ifield" type="number" step="0.01" min="0" placeholder="0.00"/></div><div><label class="text-xs font-bold uppercase tracking-wider text-slate-500 block mb-2">Date</label><input id="p-date" class="ifield" type="date"/></div></div>
+    <div class="grid grid-cols-2 gap-4"><div><label class="text-xs font-bold uppercase tracking-wider text-slate-500 block mb-2">Project</label><select id="p-proj" class="ifield"><option value="">No project</option></select></div><div><label class="text-xs font-bold uppercase tracking-wider text-slate-500 block mb-2">Method</label><select id="p-meth" class="ifield"><option>Bank Transfer</option><option>Cash</option><option>Credit Card</option><option>PayPal</option><option>Stripe</option><option>Crypto</option><option>Cheque</option><option>Other</option></select></div></div>
+    <div><label class="text-xs font-bold uppercase tracking-wider text-slate-500 block mb-2">From (Client/Source)</label><input id="p-from" class="ifield" placeholder="e.g. Acme Corp"/></div>
+    <div><label class="text-xs font-bold uppercase tracking-wider text-slate-500 block mb-2">Notes (optional)</label><textarea id="p-notes" class="ifield" rows="2"></textarea></div>
+  </div>
+  <div class="flex gap-3 mt-8 justify-end"><button onclick="closeM('modal-payment')" class="btn-g">Cancel</button><button onclick="savePayment()" class="btn-p shadow-lg shadow-primary/20">Save Payment</button></div>
+</div></div>
+
+<div class="modal-ov hidden" id="modal-project"><div class="modal-box">
+  <h3 class="text-xl font-black text-on-surface tracking-tight mb-6">New Project</h3>
+  <div class="space-y-4">
+    <div><label class="text-xs font-bold uppercase tracking-wider text-slate-500 block mb-2">Project Name</label><input id="pj-name" class="ifield" placeholder="e.g. Website Redesign"/></div>
+    <div class="grid grid-cols-2 gap-4"><div><label class="text-xs font-bold uppercase tracking-wider text-slate-500 block mb-2">Start Date</label><input id="pj-start" class="ifield" type="date"/></div><div><label class="text-xs font-bold uppercase tracking-wider text-slate-500 block mb-2">End Date (optional)</label><input id="pj-end" class="ifield" type="date"/></div></div>
+    <div><label class="text-xs font-bold uppercase tracking-wider text-slate-500 block mb-2">Client / For</label><input id="pj-client" class="ifield" placeholder="e.g. Acme Corp (optional)"/></div>
+    <div><label class="text-xs font-bold uppercase tracking-wider text-slate-500 block mb-2">Budget (optional)</label><input id="pj-budget" class="ifield" type="number" step="0.01" min="0" placeholder="0.00"/></div>
+    <div><label class="text-xs font-bold uppercase tracking-wider text-slate-500 block mb-2">Description</label><textarea id="pj-desc" class="ifield" rows="2" placeholder="What is this project about?"></textarea></div>
+    <div><label class="text-xs font-bold uppercase tracking-wider text-slate-500 block mb-2">Status</label><select id="pj-status" class="ifield"><option value="active">Active</option><option value="completed">Completed</option><option value="on-hold">On Hold</option></select></div>
+  </div>
+  <div class="flex gap-3 mt-8 justify-end"><button onclick="closeM('modal-project')" class="btn-g">Cancel</button><button onclick="saveProject()" class="btn-p shadow-lg shadow-primary/20">Create Project</button></div>
+</div></div>
+
+<div class="modal-ov hidden" id="modal-partner"><div class="modal-box">
+  <h3 class="text-xl font-black text-on-surface tracking-tight mb-6">Add Partner</h3>
+  <div class="space-y-4">
+    <div><label class="text-xs font-bold uppercase tracking-wider text-slate-500 block mb-2">Full Name</label><input id="par-name" class="ifield" placeholder="e.g. Ali Hassan"/></div>
+    <div><label class="text-xs font-bold uppercase tracking-wider text-slate-500 block mb-2">Email (used to login)</label><input id="par-email" class="ifield" type="email" placeholder="ali@company.com"/></div>
+    <div><label class="text-xs font-bold uppercase tracking-wider text-slate-500 block mb-2">Password</label><input id="par-pw" class="ifield" type="password" placeholder="Set a strong password"/></div>
+    <div><label class="text-xs font-bold uppercase tracking-wider text-slate-500 block mb-2">Role</label><select id="par-role" class="ifield"><option value="admin">Admin (full access)</option><option value="partner">Partner (read + add entries)</option><option value="viewer">Viewer (read only)</option></select></div>
+    <div><label class="text-xs font-bold uppercase tracking-wider text-slate-500 block mb-2">Profit Share %</label><input id="par-share" class="ifield" type="number" step="0.01" min="0" max="100" placeholder="e.g. 25"/></div>
+    <div>
+      <label class="text-xs font-bold uppercase tracking-wider text-slate-500 block mb-2">Color</label>
+      <div class="flex gap-3 flex-wrap mt-1" id="cpicker">
+        <div class="cdot" data-c="#3525cd" style="width:28px;height:28px;border-radius:50%;background:#3525cd;cursor:pointer;border:3px solid #3525cd;transition:all .15s;"></div>
+        <div class="cdot" data-c="#006c49" style="width:28px;height:28px;border-radius:50%;background:#006c49;cursor:pointer;border:3px solid transparent;transition:all .15s;"></div>
+        <div class="cdot" data-c="#960014" style="width:28px;height:28px;border-radius:50%;background:#960014;cursor:pointer;border:3px solid transparent;transition:all .15s;"></div>
+        <div class="cdot" data-c="#d97706" style="width:28px;height:28px;border-radius:50%;background:#d97706;cursor:pointer;border:3px solid transparent;transition:all .15s;"></div>
+        <div class="cdot" data-c="#7c3aed" style="width:28px;height:28px;border-radius:50%;background:#7c3aed;cursor:pointer;border:3px solid transparent;transition:all .15s;"></div>
+        <div class="cdot" data-c="#0891b2" style="width:28px;height:28px;border-radius:50%;background:#0891b2;cursor:pointer;border:3px solid transparent;transition:all .15s;"></div>
+      </div>
+      <input id="par-color" type="hidden" value="#3525cd"/>
+    </div>
+  </div>
+  <div class="flex gap-3 mt-8 justify-end"><button onclick="closeM('modal-partner')" class="btn-g">Cancel</button><button onclick="savePartner()" class="btn-p shadow-lg shadow-primary/20">Add Partner</button></div>
+</div></div>
+
+<div class="modal-ov hidden" id="modal-product"><div class="modal-box">
+  <h3 class="text-xl font-black text-on-surface tracking-tight mb-6">Add Product</h3>
+  <div class="space-y-4">
+    <div><label class="text-xs font-bold uppercase tracking-wider text-slate-500 block mb-2">Product Name</label><input id="prd-name" class="ifield" placeholder="e.g. Basic Plan"/></div>
+    <div class="grid grid-cols-2 gap-4">
+      <div><label class="text-xs font-bold uppercase tracking-wider text-slate-500 block mb-2">SKU (optional)</label><input id="prd-sku" class="ifield" placeholder="e.g. PLAN-BASIC"/></div>
+      <div><label class="text-xs font-bold uppercase tracking-wider text-slate-500 block mb-2">Default Price</label><input id="prd-price" class="ifield" type="number" step="0.01" min="0" placeholder="0.00"/></div>
+    </div>
+  </div>
+  <div class="flex gap-3 mt-8 justify-end"><button onclick="closeM('modal-product')" class="btn-g">Cancel</button><button onclick="saveProduct()" class="btn-p shadow-lg shadow-primary/20">Add Product</button></div>
+</div></div>
+
+<script src="/monitoring/assets/universal-dashboard.js"></script>
+</body>
+</html>
